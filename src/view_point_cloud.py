@@ -3,7 +3,7 @@
 import sys
 import open3d as o3d
 
-if len(sys.argv) > 2:
+if len(sys.argv) < 2:
     print("None or Wrong input!")
     print("First argument: Path to point cloud file")
     print("It is possible to visualize multiple point clouds")
@@ -15,7 +15,9 @@ point_clouds = []
 for file in file_names:
     pcl = o3d.io.read_point_cloud(file)
     point_clouds.append(pcl)
+    print("File '" + file + "' was loaded.")
 
+print(str(len(point_clouds)) + " point clouds were loaded.")
 
 o3d.visualization.draw_geometries(point_clouds,
                                   zoom=0.2,
