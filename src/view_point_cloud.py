@@ -10,6 +10,8 @@ if len(sys.argv) < 2:
 
 
 file_names = sys.argv
+file_names.remove(sys.argv[0])
+
 point_clouds = []
 
 for file in file_names:
