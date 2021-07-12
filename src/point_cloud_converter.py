@@ -17,6 +17,14 @@ all_files = glob.glob(in_path + "*.csv")
 
 print("Getting data from: " + in_path)
 
+b_counter = 0
+c_counter = 0
+x_counter = 0
+
+ll_counter = 0
+lm_counter = 0
+lr_counter = 0
+
 for filename in all_files:
     print("CURRENT FILE: " + filename)
     file = pd.read_csv(filename,header=[1], skiprows=[2])
@@ -25,10 +33,34 @@ for filename in all_files:
     file = file[keep_col]
     file = file[(file != 0).all(1)] # remove zeros
 
-    filename = filename.replace(".csv", ".xyz")
-    filename = filename.replace(in_path, out_path)
+    if "Blickfeld" in filename:
+        file.to_csv(out_path + "blickfeld-" + str(b_counter) + ".xyz", sep=' ', header=False, index=False)
+        print("WRITE FILE TO: " + out_path + "blickfeld-" + str(b_counter) + ".xyz")
+        b_counter += 1
 
-    file.to_csv(filename, sep=' ', header=False, index=False)
-    print("WRITE FILE TO: " + out_path + filename)
+    if "Cepton" in filename:
+        file.to_csv(out_path + "cepton-" + str(c_counter) + ".xyz", sep=' ', header=False, index=False)
+        print("WRITE FILE TO: " + out_path + "blickfeld-" + str(c_counter) + ".xyz")
+        c_counter += 1
+
+    if "LivoxLidar-1LVDG1F0062EUR1" in filename:
+        file.to_csv(out_path + "livoxLeft-" + str(ll_counter) + ".xyz", sep=' ', header=False, index=False)
+        print("WRITE FILE TO: " + out_path + "livoxLeft-" + str(ll_counter) + ".xyz")
+        ll_counter += 1
+
+    if "LivoxLidar-1LVDG1F0062EUR2" in filename:
+        file.to_csv(out_path + "livoxMiddle-" + str(lm_counter) + ".xyz", sep=' ', header=False, index=False)
+        print("WRITE FILE TO: " + out_path + "livoxMiddle-" + str(lm_counter) + ".xyz")
+        lm_counter += 1
+
+    if "LivoxLidar-1LVDG1F0062EUR3" in filename:
+        file.to_csv(out_path + "livoxRight-" + str(lm_counter) + ".xyz", sep=' ', header=False, index=False)
+        print("WRITE FILE TO: " + out_path + "livoxRight-" + str(lr_counter) + ".xyz")
+        lr_counter += 1
+
+    if "Xeno" in filename:
+        file.to_csv(out_path + "xeno-" + str(x_counter) + ".xyz", sep=' ', header=False, index=False)
+        print("WRITE FILE TO: " + out_path + "xeno-" + str(x_counter) + ".xyz")
+        x_counter += 1
 
 print("DONE!")
