@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
 # This script is an prototype of the calibration pipeline.
-# First, two incoming point clouds are cropped to a certain area.
-# Second, the selected area is used in a global registration process.
+# First, two incoming point clouds are cropped to a certain area.       FIXME: NO!
+# Second, the selected area is used in a global registration process.   FIXME: NO!
 # Third, the resulting transformation is applied to on of the input point clouds.
 # The result would be two point clouds, that are lying on each other.
 # The selected point cloud are hardcoded for now.
