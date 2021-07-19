@@ -65,13 +65,15 @@ def fast_global_registration(source_down, target_down, source_fpfh,
 
 
 source = o3d.io.read_point_cloud("../../data_xyz/cepton-0.xyz")
-source_cropped = crop_point_cloud(source)
+# source_cropped = crop_point_cloud(source)
 
 target = o3d.io.read_point_cloud("../../data_xyz/blickfeld-0.xyz")
-target_cropped = crop_point_cloud(target)
+# target_cropped = crop_point_cloud(target)
 
 voxel_size = 0.5
 
+# FIXME: The cropped point cloud were never used in the calculation.
+# FIXME: The FGR works better on the complete point cloud!
 source_down, source_fpfh = preprocess_point_cloud(source, voxel_size)
 target_down, target_fpfh = preprocess_point_cloud(target, voxel_size)
 
