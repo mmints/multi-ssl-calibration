@@ -39,7 +39,7 @@ for filename in all_files:
 
     if "Cepton" in filename:
         file.to_csv(out_path + "cepton-" + str(c_counter) + ".xyz", sep=' ', header=False, index=False)
-        print("WRITE FILE TO: " + out_path + "blickfeld-" + str(c_counter) + ".xyz")
+        print("WRITE FILE TO: " + out_path + "cepton-" + str(c_counter) + ".xyz")
         c_counter += 1
 
     if "LivoxLidar-1LVDG1F0062EUR1" in filename:
