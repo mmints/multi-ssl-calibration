@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 import sys
-import open3d as o3d
 import pandas as pd
 import glob
 
