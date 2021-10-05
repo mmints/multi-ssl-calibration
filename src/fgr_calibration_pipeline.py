@@ -26,20 +26,20 @@ def draw_registration_result(source, target, transformation):
 
 
 def preprocess_point_cloud(pcd, voxel_size):
-    print(":: Remove statistical outlier.")
+#    print(":: Remove statistical outlier.")
     cl, ind = pcd.remove_statistical_outlier(nb_neighbors=200, std_ratio=2.)
     pcd_outlier = pcd.select_by_index(ind)
 
-    print(":: Downsample with a voxel size %.3f." % voxel_size)
+#    print(":: Downsample with a voxel size %.3f." % voxel_size)
     pcd_down = pcd_outlier.voxel_down_sample(voxel_size)
 
     radius_normal = voxel_size * 2
-    print(":: Estimate normal with search radius %.3f." % radius_normal)
+#    print(":: Estimate normal with search radius %.3f." % radius_normal)
     pcd_down.estimate_normals(
         o3d.geometry.KDTreeSearchParamHybrid(radius=radius_normal, max_nn=30))
 
     radius_feature = voxel_size * 5
-    print(":: Compute FPFH feature with search radius %.3f." % radius_feature)
+#    print(":: Compute FPFH feature with search radius %.3f." % radius_feature)
     pcd_fpfh = o3d.pipelines.registration.compute_fpfh_feature(
         pcd_down,
         o3d.geometry.KDTreeSearchParamHybrid(radius=radius_feature, max_nn=100))
@@ -48,8 +48,8 @@ def preprocess_point_cloud(pcd, voxel_size):
 def fast_global_registration(source_down, target_down, source_fpfh,
                                      target_fpfh, voxel_size):
     distance_threshold = voxel_size * 0.5
-    print(":: Apply fast global registration with distance threshold %.3f" \
-            % distance_threshold)
+#    print(":: Apply fast global registration with distance threshold %.3f" \
+#            % distance_threshold)
     result = o3d.pipelines.registration.registration_fast_based_on_feature_matching(
         source_down, target_down, source_fpfh, target_fpfh,
         o3d.pipelines.registration.FastGlobalRegistrationOption(
@@ -58,7 +58,20 @@ def fast_global_registration(source_down, target_down, source_fpfh,
 
 
 source = o3d.io.read_point_cloud("../data_xyz/cepton-0.xyz")
-target = o3d.io.read_point_cloud("../data_xyz/blickfeld-0.xyz")
+target_1 = o3d.io.read_point_cloud("../data_xyz/livoxMiddle-0.xyz")
+target_2 = o3d.io.read_point_cloud("../data_xyz/livoxLeft-0.xyz") 
+target_3 = o3d.io.read_point_cloud("../data_xyz/livoxRight-2.xyz")
+
+# Experiment der Metrik!
+trans_metric = np.asarray([[1.0, 0.0, 0.0, 0.0],
+                           [0.0, 1.0, 0.0, 0.0],
+                           [0.0, 0.0, 1.0, 0.0],
+                           [0.0, 0.0, 0.0, 1.0]])
+
+evaluation_result = o3d.pipelines.registration.evaluate_registration(source, target_1, 1.0, trans_metric)
+print("RMSE Before: " + str(evaluation_result.inlier_rmse))
+
+target = target_1 + target_2 + target_3 # .transform(trans_metric) #  + target_2 + target_3
 
 voxel_size = 0.5
 
@@ -66,10 +79,11 @@ source_down, source_fpfh = preprocess_point_cloud(source, voxel_size)
 target_down, target_fpfh = preprocess_point_cloud(target, voxel_size)
 
 trans_init = np.identity(4)
+# print(trans_init)
 transformations = []
 iteration_count = 10
 
-print(transformations)
+# print(transformations)
 
 for i in range(iteration_count):
     result_fast = fast_global_registration(source_down, target_down, source_fpfh, target_fpfh, voxel_size)
@@ -77,14 +91,20 @@ for i in range(iteration_count):
 #    print(result_fast.transformation)
     transformations.append(result_fast.transformation)
 
-print(transformations)
+# print(transformations)
 final_trans = np.mean(np.array(transformations), axis=0)
 
-print(final_trans)
+# print(final_trans)
+
+print("RMSE After: " + str(result_fast.inlier_rmse))
 
 # Before
 draw_registration_result(source, target, trans_init)
 
-# After
-draw_registration_result(source, target, final_trans)
 
+draw_registration_result(source_down, target_down, trans_init)
+
+# After
+draw_registration_result(source_down, target_down, final_trans)
+
+draw_registration_result(source, target, final_trans)
