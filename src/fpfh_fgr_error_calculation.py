@@ -43,10 +43,19 @@ def draw(pcd_list):
                                     lookat=[11.940487878864165, -0.58109376005067859, -1.6723159874529427],
                                     up=[0.43057972625745072, 0.056464467922324971, 0.90078458201631517])
 
+def get_intersecting_point_clouds(pcd_1, pcd_2):
+    pcd_1_bb = pcd_1.get_oriented_bounding_box()
+    pcd_2_bb = pcd_2.get_oriented_bounding_box()
+
+    pcd_1_cropped = pcd_1.crop(pcd_2_bb)
+    pcd_2_cropped = pcd_2.crop(pcd_1_bb)
+
+    return pcd_1_cropped, pcd_2_cropped
+
 # Example Point Clouds of Cepton and Livox
 
 source = o3d.io.read_point_cloud("../data_xyz/blickfeld-0.xyz")
-#target = o3d.io.read_point_cloud("../data_xyz/cepton-0.xyz")
+#source = o3d.io.read_point_cloud("../data_xyz/cepton-0.xyz")
 
 # Livox
 target_1 = o3d.io.read_point_cloud("../data_xyz/livoxMiddle-0.xyz")
@@ -109,7 +118,12 @@ trans_metric = np.asarray([[1.0, 0.0, 0.0, 0.0],
                            
 draw([target_edge_pcd, source_edge_pcd])
 
-evaluation_result = o3d.pipelines.registration.evaluate_registration(source_down, target_down, 1.0, trans_metric)
+target_intersec, source_intersec = get_intersecting_point_clouds(target_edge_pcd, source_edge_pcd)
+
+draw([target_intersec, source_intersec])
+
+
+evaluation_result = o3d.pipelines.registration.evaluate_registration(target_intersec, source_intersec, 1.0, trans_metric)
 print("RMSE Before: " + str(evaluation_result.inlier_rmse))
 
 source_plane_pcd = source_plane_pcd.transform(result_fast.transformation)
@@ -117,7 +131,7 @@ source_edge_pcd = source_edge_pcd.transform(result_fast.transformation)
 
 draw([target_edge_pcd, source_edge_pcd])
 
-print("RMSE After: " + str(result_fast.inlier_rmse))
+print("RMSE in FGR Function: " + str(result_fast.inlier_rmse))
 
 source_trans = source.transform(result_fast.transformation)
 draw([source_trans, target])
