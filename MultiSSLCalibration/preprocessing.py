@@ -24,6 +24,6 @@ def down_sampling(pcd, voxel_size):
     return pcd.voxel_down_sample(voxel_size)
 
 
-def estimate_normals(pcd, voxel_size):
-    radius_normal = voxel_size * 2  # TODO: For some reason the factor of 2 was added in the the docs
+def estimate_normals(pcd):
+    radius_normal = 1.0
     pcd.estimate_normals(o3d.geometry.KDTreeSearchParamHybrid(radius=radius_normal, max_nn=30))

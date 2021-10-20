@@ -5,8 +5,8 @@ import preprocessing as pp
 
 def compute_fpfh(pcd, voxel_size, max_nn=100):
     pcd_cp = copy.deepcopy(pcd)    # Use copy to avoid adding normals to point cloud
-    pp.estimate_normals(pcd_cp, voxel_size)
-    radius_feature = voxel_size * 5    # TODO: Same question as in normal estimation
+    pp.estimate_normals(pcd_cp)
+    radius_feature = voxel_size * (10 * voxel_size)    # TODO: Same question as in normal estimation
     pcd_fpfh = o3d.pipelines.registration.compute_fpfh_feature(
         pcd_cp,
         o3d.geometry.KDTreeSearchParamHybrid(radius=radius_feature, max_nn=max_nn))
