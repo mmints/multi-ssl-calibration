@@ -1,19 +1,17 @@
 import preprocessing as pp
 import registration as reg
 import error_calculation as errc
-import visualisation as vis
 
 
-def calibrate(source_in, target_in, voxel_size):
+def calibrate(source_in, target_in, voxel_size, intersect_depth=3):
 
     source = pp.remove_outlier(source_in)
     target = pp.remove_outlier(target_in)
 
     # Call multiple time for a better intersection calculation
     # TODO: Evaluate how often this should be done.
-    source, target = pp.get_intersecting_point_clouds(source, target)
-    source, target = pp.get_intersecting_point_clouds(source, target)
-    source, target = pp.get_intersecting_point_clouds(source, target)
+    for i in range(intersect_depth):
+        source, target = pp.get_intersecting_point_clouds(source, target)
 
     # Calculate Error only on intersection area but on full resolution
     error_before = errc.calculate_rmse(source, target)
