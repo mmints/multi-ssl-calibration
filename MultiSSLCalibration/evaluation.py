@@ -22,15 +22,89 @@ All results are saved as CSV in the deirectory ../evaluation_results with follow
 <FRAME_BUFFER_TIME>_<TARGET>_<SOURCE>_<VOXEL_S/INTER_D/MULTI_R>.csv
 """
 
-# TODO: Read in all point clouds for all frame buffer times:
+import copy
+import open3d as o3d
+import visualisation as vis
 
-# TODO: 100ms
+# 100ms FIXME: Scip Xeno for now!
+blickfeld_100ms = o3d.io.read_point_cloud("../data_campus/100ms/xyz/blickfeld-1.xyz")
+cepton_100ms    = o3d.io.read_point_cloud("../data_campus/100ms/xyz/cepton-0.xyz")
 
-# TODO: 500ms
+livox_left_100ms    = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxLeft-1.xyz")
+livox_center_100ms  = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxMiddle-1.xyz")
+livox_right_100ms   = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxRight-2.xyz")
 
-# TODO: 1000ms
+livox_100ms = livox_left_100ms + livox_center_100ms + livox_right_100ms
 
-# TODO: Execute Evaluation functions on each type of frame buffer time
+# 500ms FIXME: Scip Xeno for now!
+blickfeld_500ms = o3d.io.read_point_cloud("../data_campus/500ms/xyz/blickfeld-1.xyz")
+cepton_500ms    = o3d.io.read_point_cloud("../data_campus/500ms/xyz/cepton-2.xyz")
+
+livox_left_500ms    = o3d.io.read_point_cloud("../data_campus/500ms/xyz/livoxLeft-1.xyz")
+livox_center_500ms  = o3d.io.read_point_cloud("../data_campus/500ms/xyz/livoxMiddle-1.xyz")
+livox_right_500ms   = o3d.io.read_point_cloud("../data_campus/500ms/xyz/livoxRight-3.xyz")
+
+livox_500ms = livox_left_500ms + livox_center_500ms + livox_right_500ms
+
+# 1000ms FIXME: Scip Xeno for now!
+blickfeld_1000ms = o3d.io.read_point_cloud("../data_campus/1000ms/xyz/blickfeld-1.xyz")
+cepton_1000ms = o3d.io.read_point_cloud("../data_campus/1000ms/xyz/cepton-1.xyz")
+
+livox_left_1000ms = o3d.io.read_point_cloud("../data_campus/1000ms/xyz/livoxLeft-1.xyz")
+livox_center_1000ms = o3d.io.read_point_cloud("../data_campus/1000ms/xyz/livoxMiddle-1.xyz")
+livox_right_1000ms = o3d.io.read_point_cloud("../data_campus/1000ms/xyz/livoxRight-3.xyz")
+
+livox_1000ms = livox_left_1000ms + livox_center_1000ms + livox_right_1000ms
+
+# Setting up colors
+red = [1.0, 0.0, 0.0]
+green = [0.0, 1.0, 0.0]
+blue = [0.0, 0.0, 1.0]
+
+blickfeld_100ms.paint_uniform_color(red)
+blickfeld_500ms.paint_uniform_color(red)
+blickfeld_1000ms.paint_uniform_color(red)
+
+cepton_100ms.paint_uniform_color(green)
+cepton_500ms.paint_uniform_color(green)
+cepton_1000ms.paint_uniform_color(green)
+
+livox_100ms.paint_uniform_color(blue)
+livox_500ms.paint_uniform_color(blue)
+livox_1000ms.paint_uniform_color(blue)
+
+pcd_100ms = [blickfeld_100ms, cepton_100ms, livox_100ms]
+pcd_500ms = [blickfeld_500ms, cepton_500ms, livox_500ms]
+pcd_1000ms = [blickfeld_1000ms, cepton_1000ms, livox_1000ms]
+
+print("Display all input point clouds")
+
+print("100ms: " + "Blickfeld: " + str(blickfeld_100ms.points) + " points; Cepton: " + str(cepton_100ms.points)
+      + " points; Livox: " + str(livox_100ms.points) + "points")
+vis.draw(pcd_100ms)
+
+print("500ms: " + "Blickfeld: " + str(blickfeld_500ms.points) + " points; Cepton: " + str(cepton_500ms.points)
+      + " points; Livox: " + str(livox_500ms.points) + "points")
+vis.draw(pcd_500ms)
+
+print("1000ms: " + "Blickfeld: " + str(blickfeld_1000ms.points) + " points; Cepton: " + str(cepton_1000ms.points)
+      + " points; Livox: " + str(livox_1000ms.points) + "points")
+vis.draw(pcd_1000ms)
+
+"""
+ATTENTION!
+I've just found out, that all data frames of 100ms, 500ms and 1000ms doesn't have major differences! 
+The changes that I've done during the data recording didn't effect the frame buffer time of the
+standalone application 'SoLIDARLib_Application'.
+
+Hence following, the test will be executed only on one frame buffer time type.
+100ms is selected as the main data set for the next steps.
+"""
+blickfeld = copy.deepcopy(blickfeld_100ms)
+cepton = copy.deepcopy(cepton_100ms)
+livox = copy.deepcopy(livox_100ms)
+
+pcds = [blickfeld, cepton, livox]
 
 # TODO: Perform Evaluation Experiments on all lasers as Target: VoxelSize vs. Runtime x Accuracy
 
