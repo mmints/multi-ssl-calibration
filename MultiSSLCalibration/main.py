@@ -28,6 +28,7 @@ if __name__ == "__main__":
     print("TEST MULTI THREADING!")
 
     start_time = time.time()
+    print(type(start_time))
     result = calib.multi_threaded_calibration([blickfeld_source, cepton_source], target, vertex_size)
     print("--- %s seconds ---" % (time.time() - start_time))
 

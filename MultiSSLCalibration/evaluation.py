@@ -24,42 +24,111 @@ There are three experiments:
 
 In general, the timeout for the runtime is set to 15 seconds.
 All results are saved as CSV in the deirectory ../evaluation_results with following naming:
-<DATA_SET>_<TARGET>_<SOURCE>_<VOXEL_S/INTER_D/MULTI_R>.csv e.g.: campus_blickfeld_cepton_voxelsize.csv
+<DATA_SET>_<SOURCE>_<TARGET>_<VOXEL_S/INTER_D/MULTI_R>.csv e.g.: campus_blickfeld_cepton_voxelsize.csv
 """
 
 import copy
 import time
+import csv
+from decimal import *
+from dataclasses import dataclass
+
 import numpy as np
 import open3d as o3d
 import visualisation as vis
 import calibration as calib
 
-# FIXME: For both Data Sets: Skip Xeno for now!
+
+@dataclass
+class VoxelEvaluationResult:
+    size: float
+    error: float
+    time: float
 
 # Campus Data Set
-blickfeld_campus     = o3d.io.read_point_cloud("../data_campus/100ms/xyz/blickfeld-1.xyz")
-cepton_campus        = o3d.io.read_point_cloud("../data_campus/100ms/xyz/cepton-0.xyz")
-livox_left_campus    = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxLeft-1.xyz")
-livox_center_campus  = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxMiddle-1.xyz")
-livox_right_campus   = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxRight-2.xyz")
+blickfeld_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/blickfeld-1.xyz")
+cepton_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/cepton-0.xyz")
+livox_left_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxLeft-1.xyz")
+livox_center_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxMiddle-1.xyz")
+livox_right_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/livoxRight-2.xyz")
 livox_campus = livox_left_campus + livox_center_campus + livox_right_campus
 
 # WTD Data Set
 blickfeld_wtd = o3d.io.read_point_cloud("../data_xyz/blickfeld-0.xyz")
-cepton_wtd    = o3d.io.read_point_cloud("../data_xyz/cepton-0.xyz")
-livox_wtd_1   = o3d.io.read_point_cloud("../data_xyz/livoxMiddle-0.xyz")
-livox_wtd_2   = o3d.io.read_point_cloud("../data_xyz/livoxLeft-0.xyz")
-livox_wtd_3   = o3d.io.read_point_cloud("../data_xyz/livoxRight-2.xyz")
+cepton_wtd = o3d.io.read_point_cloud("../data_xyz/cepton-0.xyz")
+livox_wtd_1 = o3d.io.read_point_cloud("../data_xyz/livoxMiddle-0.xyz")
+livox_wtd_2 = o3d.io.read_point_cloud("../data_xyz/livoxLeft-0.xyz")
+livox_wtd_3 = o3d.io.read_point_cloud("../data_xyz/livoxRight-2.xyz")
 livox_wtd = livox_wtd_1 + livox_wtd_2 + livox_wtd_3
 
-# Variables for Evaluation
-target = None
-vertex_size = 0.5
 
-# TODO: Perform Evaluation Experiments on all lasers as Target: VoxelSize vs. Runtime x Accuracy
+def evaluate_voxel_size(source, target, path):
+    size = 2.0
+    evaluation_results = []
 
-# TODO: Evaluate Voxel Size
+    while size >= 0.1:
+        print("Running (Voxel Size: " + str(size) + ")")
+
+        start_time = time.time()
+        calib_result = calib.calibrate(source, target, size)
+        delta_time = time.time() - start_time
+        print("Time: " + str(delta_time))
+        evaluation_results.append(VoxelEvaluationResult(size, calib_result.error_after, delta_time))
+        size -= 0.1
+
+    print("END AT VOXEL SIZE: " + str(size))
+
+    print("Write to file: " + path)
+    f = open(path, 'w')
+    header = ['voxel_size', 'error', 'calculation_time']
+    writer = csv.writer(f)
+    writer.writerow(header)
+
+    for entry in evaluation_results:
+        writer.writerow([entry.size, entry.error, entry.time])
+    f.close()
+
+    print("DONE!")
+
+
+def campus_voxel_size():
+    # Target: Livox
+    print("Blickfeld Livox")
+    evaluate_voxel_size(blickfeld_campus, livox_campus, '../evaluation_results/campus_blickfeld_livox_voxel_size.csv')
+    print("Cepton Livox")
+    evaluate_voxel_size(cepton_campus, livox_campus, '../evaluation_results/campus_cepton_livox_voxel_size.csv')
+
+    # Target: Cepton
+    print("Blickfeld Cepton")
+    evaluate_voxel_size(blickfeld_campus, cepton_campus, '../evaluation_results/campus_blickfeld_cepton_voxel_size.csv')
+    print("Livox Cepton")
+    evaluate_voxel_size(livox_campus, cepton_campus, '../evaluation_results/campus_livox_cepton_voxel_size.csv')
+
+    # Target: Blickfeld
+    print("Cepton Blickfeld")
+    evaluate_voxel_size(cepton_campus, blickfeld_campus, '../evaluation_results/campus_cepton_blickfeld_voxel_size.csv')
+    print("Livox Blickfeld")
+    evaluate_voxel_size(livox_campus, blickfeld_campus, '../evaluation_results/campus_livox_blickfeld_voxel_size.csv')
+
+
+def wtd_voxel_size():
+    # Target: Livox
+    print("Blickfeld Livox")
+    evaluate_voxel_size(blickfeld_wtd, livox_wtd, '../evaluation_results/wtd_blickfeld_livox_voxel_size.csv')
+    print("Cepton Livox")
+    evaluate_voxel_size(cepton_wtd, livox_wtd, '../evaluation_results/wtd_cepton_livox_voxel_size.csv')
+
+    # Target: Cepton
+    print("Blickfeld Cepton")
+    evaluate_voxel_size(blickfeld_wtd, cepton_wtd, '../evaluation_results/wtd_blickfeld_cepton_voxel_size.csv')
+    print("Livox Cepton")
+    evaluate_voxel_size(livox_wtd, cepton_wtd, '../evaluation_results/wtd_livox_cepton_voxel_size.csv')
+
+    # Target: Blickfeld
+    print("Cepton Blickfeld")
+    evaluate_voxel_size(cepton_wtd, blickfeld_wtd, '../evaluation_results/wtd_cepton_blickfeld_voxel_size.csv')
+    print("Livox Blickfeld")
+    evaluate_voxel_size(livox_wtd, blickfeld_wtd, '../evaluation_results/wtd_livox_blickfeld_voxel_size.csv')
+
 
 # TODO: Preprocessing variation in intersection calculation depth
-
-# TODO: CSV for all test cases : <DATA_SET>_<TARGET>_<SOURCE>_<VOXEL_S/INTER_D/MULTI_R>.csv
