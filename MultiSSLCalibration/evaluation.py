@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 
 """
+UPDATE (Nov. 1st 21):
+The evaluation cannot be performed as planned because the recorded data do not differ in their frame rate.
+In addition, experiments have found that the sampled scene has an impact on the accuracy of the calibration.
+Now this will be investigated.
+"""
+
+"""
 This Script runs several experiments to evaluate the runtime capabilities
 and accuracy of the developed extrinsic calibration pipeline.
 The experiments are performed on two different data sets that differ
