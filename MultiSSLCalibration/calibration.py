@@ -1,6 +1,19 @@
+import numpy as np
+
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
+
 import preprocessing as pp
 import registration as reg
 import error_calculation as errc
+
+
+@dataclass
+class CalibrationResults:
+    extrinsic_parameters: np.ndarray
+    error_before: float
+    error_after: float
 
 
 def calibrate(source_in, target_in, voxel_size, intersect_depth=3):
@@ -28,4 +41,17 @@ def calibrate(source_in, target_in, voxel_size, intersect_depth=3):
     # Calculate Error only on intersection area but on full resolution
     error_after = errc.calculate_rmse(source, target, extrinsic_parameters)
 
-    return extrinsic_parameters, error_before, error_after
+    return CalibrationResults(extrinsic_parameters, error_before, error_after)
+
+
+# Experimental Multi Threaded Implementation: FIXME: This is not faster then sequential execution
+def multi_threaded_calibration(sources_in, target_in, voxel_size, intersect_depth=3):
+    with ThreadPoolExecutor() as executor:
+        futures = [executor.submit(calibrate, source_in, target_in, voxel_size, intersect_depth) for source_in in sources_in]
+
+    result = []
+
+    for future in as_completed(futures):
+        result.append(future.result())
+
+    return result
