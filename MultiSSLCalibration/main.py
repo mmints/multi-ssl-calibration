@@ -19,6 +19,8 @@ if __name__ == "__main__":
     #xeno_source.paint_uniform_color([0.0, 1.0, 1.0])
     target.paint_uniform_color([0.0, 1.0, 0.0])
 
+    vis.draw([blickfeld_source, cepton_source, target])
+
     vertex_size = 0.5
 
     blickfeld_extr_param, blickfeld_error_before, blickfeld_error_after = calib.calibrate(blickfeld_source, target, vertex_size)
@@ -107,10 +109,6 @@ if __name__ == "__main__":
     print("[7]-- CEPTON -- RMSE - Before: " + str(cepton_error_before) +  " - After: " + str(cepton_error_after))
     #print("-- XENO -- RMSE - Before: " + str(xeno_error_before) +  " - After: " + str(xeno_error_after))
 
-
-    #vis.draw([blickfeld_source, cepton_source, xeno_source, target])
-    vis.draw([blickfeld_source, cepton_source, target])
-    
     blickfeld_source.transform(blickfeld_extr_param)
     cepton_source.transform(cepton_extr_param)
     #xeno_source.transform(xeno_extr_param)

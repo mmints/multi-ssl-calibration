@@ -23,8 +23,11 @@ All results are saved as CSV in the deirectory ../evaluation_results with follow
 """
 
 import copy
+import time
+import numpy as np
 import open3d as o3d
 import visualisation as vis
+import calibration as calib
 
 # 100ms FIXME: Scip Xeno for now!
 blickfeld_100ms = o3d.io.read_point_cloud("../data_campus/100ms/xyz/blickfeld-1.xyz")
@@ -77,6 +80,7 @@ pcd_100ms = [blickfeld_100ms, cepton_100ms, livox_100ms]
 pcd_500ms = [blickfeld_500ms, cepton_500ms, livox_500ms]
 pcd_1000ms = [blickfeld_1000ms, cepton_1000ms, livox_1000ms]
 
+"""
 print("Display all input point clouds")
 
 print("100ms: " + "Blickfeld: " + str(blickfeld_100ms.points) + " points; Cepton: " + str(cepton_100ms.points)
@@ -90,6 +94,7 @@ vis.draw(pcd_500ms)
 print("1000ms: " + "Blickfeld: " + str(blickfeld_1000ms.points) + " points; Cepton: " + str(cepton_1000ms.points)
       + " points; Livox: " + str(livox_1000ms.points) + "points")
 vis.draw(pcd_1000ms)
+"""
 
 """
 ATTENTION!
@@ -104,7 +109,48 @@ blickfeld = copy.deepcopy(blickfeld_100ms)
 cepton = copy.deepcopy(cepton_100ms)
 livox = copy.deepcopy(livox_100ms)
 
-pcds = [blickfeld, cepton, livox]
+pcds = [blickfeld, cepton, livox]   # References to point cloud object
+
+vis.draw(pcds)
+
+target = livox
+
+vertex_size = 0.5
+
+start_time = time.time()
+blickfeld_extr_param, blickfeld_error_before, blickfeld_error_after = calib.calibrate(blickfeld, cepton, vertex_size, 10)
+print("--1 BLICKFELD -- RMSE - Before: " + str(blickfeld_error_before) + " - After: " + str(blickfeld_error_after))
+print("---BLICKFELD %s seconds ---" % (time.time() - start_time))
+
+
+start_time = time.time()
+cepton_extr_param, cepton_error_before, cepton_error_after = calib.calibrate(livox, cepton, vertex_size, 10)
+print("--1 CEPTON -- RMSE - Before: " + str(cepton_error_before) + " - After: " + str(cepton_error_after))
+print("---CEPTON %s seconds ---" % (time.time() - start_time))
+
+# Final Transform
+blickfeld.transform(blickfeld_extr_param)
+cepton.transform(cepton_extr_param)
+
+vis.draw(pcds)
+
+blickfeld_wtd = o3d.io.read_point_cloud("../data_xyz/blickfeld-0.xyz")
+cepton_wtd    = o3d.io.read_point_cloud("../data_xyz/cepton-0.xyz")
+
+livox_wtd_1 = o3d.io.read_point_cloud("../data_xyz/livoxMiddle-0.xyz")
+livox_wtd_2 = o3d.io.read_point_cloud("../data_xyz/livoxLeft-0.xyz")
+livox_wtd_3 = o3d.io.read_point_cloud("../data_xyz/livoxRight-2.xyz")
+livox_wtd = livox_wtd_1 + livox_wtd_2 + livox_wtd_3
+
+blickfeld_extr_param, blickfeld_error_before, blickfeld_error_after = calib.calibrate(cepton_wtd, blickfeld_wtd, vertex_size)
+cepton_extr_param, cepton_error_before, cepton_error_after = calib.calibrate(livox_wtd, blickfeld_wtd, vertex_size)
+
+print("--1 BLICKFELD -- RMSE - Before: " + str(blickfeld_error_before) + " - After: " + str(blickfeld_error_after))
+
+blickfeld.transform(blickfeld_extr_param)
+cepton.transform(cepton_extr_param)
+
+vis.draw(pcds)
 
 # TODO: Perform Evaluation Experiments on all lasers as Target: VoxelSize vs. Runtime x Accuracy
 
