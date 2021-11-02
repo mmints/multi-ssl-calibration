@@ -32,6 +32,7 @@ import time
 import csv
 from decimal import *
 from dataclasses import dataclass
+import signal
 
 import numpy as np
 import open3d as o3d
@@ -54,6 +55,13 @@ class IntersectionDepthEvaluationResult:
     size: float
 
 
+@dataclass
+class MultiCalibEvaluationResults:
+    error: float
+    time: float
+    size: float
+
+
 # Campus Data Set
 blickfeld_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/blickfeld-1.xyz")
 cepton_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/cepton-0.xyz")
@@ -69,6 +77,11 @@ livox_wtd_1 = o3d.io.read_point_cloud("../data_xyz/livoxMiddle-0.xyz")
 livox_wtd_2 = o3d.io.read_point_cloud("../data_xyz/livoxLeft-0.xyz")
 livox_wtd_3 = o3d.io.read_point_cloud("../data_xyz/livoxRight-2.xyz")
 livox_wtd = livox_wtd_1 + livox_wtd_2 + livox_wtd_3
+
+
+def time_out_handle(signum, frame):
+    print("Reach max!")
+    raise Exception("Time Out!")
 
 
 def evaluate_voxel_size(source, target, path):
@@ -106,7 +119,6 @@ def evaluate_intersection_depth(source, target, voxel_size, path):
 
     while depth <= 10:
         print("Running (Depth: " + str(depth) + ")")
-
         start_time = time.time()
         calib_result = calib.calibrate(source, target, voxel_size, depth)
         delta_time = time.time() - start_time
@@ -124,6 +136,40 @@ def evaluate_intersection_depth(source, target, voxel_size, path):
 
     for entry in evaluation_results:
         writer.writerow([entry.depth, entry.error, entry.time, entry.size])
+    f.close()
+
+    print("DONE!")
+
+
+def evaluate_multi_run(source, target, voxel_size, max_time, path):
+    evaluation_results = []
+
+    signal.signal(signal.SIGALRM, time_out_handle)
+    signal.alarm(max_time)
+
+    temp_source = copy.deepcopy(source)
+
+    try:
+        while True:
+            start_time = time.time()
+            calib_result = calib.calibrate(temp_source, target, voxel_size)
+            delta_time = time.time() - start_time
+            print("Time: " + str(delta_time))
+            evaluation_results.append(MultiCalibEvaluationResults(calib_result.error_after, delta_time, voxel_size))
+            temp_source.transform(calib_result.extrinsic_parameters)
+    except Exception as exc:
+        print(exc)
+
+    print("END")
+
+    print("Write to file: " + path)
+    f = open(path, 'w')
+    header = ['calculation_time', 'error', 'voxel_size']
+    writer = csv.writer(f)
+    writer.writerow(header)
+
+    for entry in evaluation_results:
+        writer.writerow([entry.time, entry.error, entry.size])
     f.close()
 
     print("DONE!")
@@ -167,3 +213,6 @@ def wtd_voxel_size():
     evaluate_voxel_size(cepton_wtd, blickfeld_wtd, '../evaluation_results/wtd_cepton_blickfeld_voxel_size.csv')
     print("Livox Blickfeld")
     evaluate_voxel_size(livox_wtd, blickfeld_wtd, '../evaluation_results/wtd_livox_blickfeld_voxel_size.csv')
+
+
+evaluate_multi_run(blickfeld_campus, livox_campus, 0.6, 15, '../evaluation_results/multi_test2.csv')

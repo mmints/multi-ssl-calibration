@@ -23,18 +23,7 @@ if __name__ == "__main__":
 
     vis.draw([blickfeld_source, cepton_source, target])
 
-    vertex_size = 0.5
-
-    print("TEST MULTI THREADING!")
-
-    start_time = time.time()
-    print(type(start_time))
-    result = calib.multi_threaded_calibration([blickfeld_source, cepton_source], target, vertex_size)
-    print("--- %s seconds ---" % (time.time() - start_time))
-
-    print(result)
-
-    print("END MULTI THREADING")
+    vertex_size = 0.4
 
     start_time = time.time()
     blickfeld_result = calib.calibrate(blickfeld_source, target, vertex_size)
