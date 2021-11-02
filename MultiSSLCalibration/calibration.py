@@ -16,7 +16,7 @@ class CalibrationResults:
     error_after: float
 
 
-def calibrate(source_in, target_in, voxel_size, intersect_depth=3):
+def calibrate(source_in, target_in, voxel_size, intersect_depth=1):
 
     source = pp.remove_outlier(source_in)
     target = pp.remove_outlier(target_in)

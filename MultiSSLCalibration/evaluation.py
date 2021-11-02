@@ -45,6 +45,15 @@ class VoxelEvaluationResult:
     error: float
     time: float
 
+
+@dataclass
+class IntersectionDepthEvaluationResult:
+    depth: int
+    error: float
+    time: float
+    size: float
+
+
 # Campus Data Set
 blickfeld_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/blickfeld-1.xyz")
 cepton_campus = o3d.io.read_point_cloud("../data_campus/100ms/xyz/cepton-0.xyz")
@@ -66,7 +75,7 @@ def evaluate_voxel_size(source, target, path):
     size = 2.0
     evaluation_results = []
 
-    while size >= 0.1:
+    while size > 0.1:
         print("Running (Voxel Size: " + str(size) + ")")
 
         start_time = time.time()
@@ -86,6 +95,35 @@ def evaluate_voxel_size(source, target, path):
 
     for entry in evaluation_results:
         writer.writerow([entry.size, entry.error, entry.time])
+    f.close()
+
+    print("DONE!")
+
+
+def evaluate_intersection_depth(source, target, voxel_size, path):
+    depth = 0
+    evaluation_results = []
+
+    while depth <= 10:
+        print("Running (Depth: " + str(depth) + ")")
+
+        start_time = time.time()
+        calib_result = calib.calibrate(source, target, voxel_size, depth)
+        delta_time = time.time() - start_time
+        print("Time: " + str(delta_time))
+        evaluation_results.append(IntersectionDepthEvaluationResult(depth, calib_result.error_after, delta_time, voxel_size))
+        depth += 1
+
+    print("END")
+
+    print("Write to file: " + path)
+    f = open(path, 'w')
+    header = ['depth', 'error', 'calculation_time', 'voxel_size']
+    writer = csv.writer(f)
+    writer.writerow(header)
+
+    for entry in evaluation_results:
+        writer.writerow([entry.depth, entry.error, entry.time, entry.size])
     f.close()
 
     print("DONE!")
@@ -129,6 +167,3 @@ def wtd_voxel_size():
     evaluate_voxel_size(cepton_wtd, blickfeld_wtd, '../evaluation_results/wtd_cepton_blickfeld_voxel_size.csv')
     print("Livox Blickfeld")
     evaluate_voxel_size(livox_wtd, blickfeld_wtd, '../evaluation_results/wtd_livox_blickfeld_voxel_size.csv')
-
-
-# TODO: Preprocessing variation in intersection calculation depth
