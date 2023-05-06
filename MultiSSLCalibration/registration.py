@@ -16,7 +16,7 @@ def compute_fpfh(pcd, voxel_size, max_nn=100):
 def fast_global_registration(source_down, target_down, source_fpfh,
                              target_fpfh, voxel_size):
     distance_threshold = voxel_size * 0.5    # TODO: Same question as in normal estimation
-    result = o3d.pipelines.registration.registration_fast_based_on_feature_matching(
+    result = o3d.pipelines.registration.registration_fgr_based_on_feature_matching(
         source_down, target_down, source_fpfh, target_fpfh,
         o3d.pipelines.registration.FastGlobalRegistrationOption(
             maximum_correspondence_distance=distance_threshold))

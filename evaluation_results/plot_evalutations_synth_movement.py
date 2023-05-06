@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 
 import pandas as pd
+import numpy as np
 from matplotlib import pyplot as plt
 
 def print_stuff(path):
     df = pd.read_csv(path)
 
-#    fig = plt.figure() # Create matplotlib figure
+    plt.grid()
+    plt.scatter(df.meter, df.rmse, marker='x', color='green')
+    plt.plot(np.array(df.meter), np.array(df.rmse), color='green')
 
+    plt.xlabel("offset (m)")
+    plt.ylabel("RMSE")
 
-#    width = 0.4
-
-    plt.plot(df.meter, df.rmse, 'r-o')
     plt.show()
 
 

@@ -78,6 +78,7 @@ livox_wtd_2 = o3d.io.read_point_cloud("../data_xyz/livoxLeft-0.xyz")
 livox_wtd_3 = o3d.io.read_point_cloud("../data_xyz/livoxRight-2.xyz")
 livox_wtd = livox_wtd_1 + livox_wtd_2 + livox_wtd_3
 
+evaluation_result_path = "../evaluation_results_2023/"
 
 def time_out_handle(signum, frame):
     print("Reach max!")
@@ -88,7 +89,7 @@ def evaluate_voxel_size(source, target, path):
     size = 2.0
     evaluation_results = []
 
-    while size > 0.1:
+    while size >= 0:
         print("Running (Voxel Size: " + str(size) + ")")
 
         start_time = time.time()
@@ -178,41 +179,42 @@ def evaluate_multi_run(source, target, voxel_size, max_time, path):
 def campus_voxel_size():
     # Target: Livox
     print("Blickfeld Livox")
-    evaluate_voxel_size(blickfeld_campus, livox_campus, '../evaluation_results/campus_blickfeld_livox_voxel_size.csv')
+    evaluate_voxel_size(blickfeld_campus, livox_campus, evaluation_result_path + 'campus_blickfeld_livox_voxel_size.csv')
     print("Cepton Livox")
-    evaluate_voxel_size(cepton_campus, livox_campus, '../evaluation_results/campus_cepton_livox_voxel_size.csv')
+    evaluate_voxel_size(cepton_campus, livox_campus, evaluation_result_path + 'campus_cepton_livox_voxel_size.csv')
 
     # Target: Cepton
     print("Blickfeld Cepton")
-    evaluate_voxel_size(blickfeld_campus, cepton_campus, '../evaluation_results/campus_blickfeld_cepton_voxel_size.csv')
+    evaluate_voxel_size(blickfeld_campus, cepton_campus, evaluation_result_path + 'campus_blickfeld_cepton_voxel_size.csv')
     print("Livox Cepton")
-    evaluate_voxel_size(livox_campus, cepton_campus, '../evaluation_results/campus_livox_cepton_voxel_size.csv')
+    evaluate_voxel_size(livox_campus, cepton_campus, evaluation_result_path + 'campus_livox_cepton_voxel_size.csv')
 
     # Target: Blickfeld
     print("Cepton Blickfeld")
-    evaluate_voxel_size(cepton_campus, blickfeld_campus, '../evaluation_results/campus_cepton_blickfeld_voxel_size.csv')
+    evaluate_voxel_size(cepton_campus, blickfeld_campus, evaluation_result_path + 'campus_cepton_blickfeld_voxel_size.csv')
     print("Livox Blickfeld")
-    evaluate_voxel_size(livox_campus, blickfeld_campus, '../evaluation_results/campus_livox_blickfeld_voxel_size.csv')
+    evaluate_voxel_size(livox_campus, blickfeld_campus, evaluation_result_path + 'campus_livox_blickfeld_voxel_size.csv')
 
 
 def wtd_voxel_size():
     # Target: Livox
     print("Blickfeld Livox")
-    evaluate_voxel_size(blickfeld_wtd, livox_wtd, '../evaluation_results/wtd_blickfeld_livox_voxel_size.csv')
+    evaluate_voxel_size(blickfeld_wtd, livox_wtd, evaluation_result_path + 'wtd_blickfeld_livox_voxel_size.csv')
     print("Cepton Livox")
-    evaluate_voxel_size(cepton_wtd, livox_wtd, '../evaluation_results/wtd_cepton_livox_voxel_size.csv')
+    evaluate_voxel_size(cepton_wtd, livox_wtd, evaluation_result_path + 'wtd_cepton_livox_voxel_size.csv')
 
     # Target: Cepton
     print("Blickfeld Cepton")
-    evaluate_voxel_size(blickfeld_wtd, cepton_wtd, '../evaluation_results/wtd_blickfeld_cepton_voxel_size.csv')
+    evaluate_voxel_size(blickfeld_wtd, cepton_wtd, evaluation_result_path + 'wtd_blickfeld_cepton_voxel_size.csv')
     print("Livox Cepton")
-    evaluate_voxel_size(livox_wtd, cepton_wtd, '../evaluation_results/wtd_livox_cepton_voxel_size.csv')
+    evaluate_voxel_size(livox_wtd, cepton_wtd, evaluation_result_path + 'wtd_livox_cepton_voxel_size.csv')
 
     # Target: Blickfeld
     print("Cepton Blickfeld")
-    evaluate_voxel_size(cepton_wtd, blickfeld_wtd, '../evaluation_results/wtd_cepton_blickfeld_voxel_size.csv')
+    evaluate_voxel_size(cepton_wtd, blickfeld_wtd, evaluation_result_path + 'wtd_cepton_blickfeld_voxel_size.csv')
     print("Livox Blickfeld")
-    evaluate_voxel_size(livox_wtd, blickfeld_wtd, '../evaluation_results/wtd_livox_blickfeld_voxel_size.csv')
+    evaluate_voxel_size(livox_wtd, blickfeld_wtd, evaluation_result_path + 'wtd_livox_blickfeld_voxel_size.csv')
 
 
-evaluate_multi_run(blickfeld_campus, livox_campus, 0.6, 15, '../evaluation_results/multi_test2.csv')
+#evaluate_multi_run(blickfeld_campus, livox_campus, 0.6, 15, evaluation_result_path + 'multi_test2.csv')
+wtd_voxel_size()
