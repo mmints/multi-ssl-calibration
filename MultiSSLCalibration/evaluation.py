@@ -86,10 +86,10 @@ def time_out_handle(signum, frame):
 
 
 def evaluate_voxel_size(source, target, path):
-    size = 2.0
+    size = 1.0
     evaluation_results = []
 
-    while size >= 0:
+    while size >= 0.05:
         print("Running (Voxel Size: " + str(size) + ")")
 
         start_time = time.time()
@@ -97,7 +97,7 @@ def evaluate_voxel_size(source, target, path):
         delta_time = time.time() - start_time
         print("Time: " + str(delta_time))
         evaluation_results.append(VoxelEvaluationResult(size, calib_result.error_after, delta_time))
-        size -= 0.1
+        size -= 0.025
 
     print("END AT VOXEL SIZE: " + str(size))
 
@@ -223,7 +223,7 @@ def evaluate_multi_run(source, target, voxel_size, max_time, path):
     print("DONE!")
 
 
-evaluation_result_path = "../evaluation_results_median/"
+evaluation_result_path = "../evaluation_results_fine/"
 
 # def campus_voxel_size():
 #     # Target: Livox
@@ -283,4 +283,5 @@ def multi_run(runs):
     print("Livox Blickfeld")
     multi_run_evaluation(livox_wtd, blickfeld_wtd, runs, evaluation_result_path + 'wtd_livox_blickfeld_voxel_size.csv')
 
-multi_run(32)
+#multi_run(32)
+wtd_voxel_size()
